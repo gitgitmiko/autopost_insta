@@ -42,10 +42,6 @@
           "kind": "news"
         },
         {
-          "time": "12:30",
-          "kind": "xbox_deals_id"
-        },
-        {
           "time": "14:00",
           "kind": "news"
         },
@@ -66,14 +62,6 @@
           "max_age_hours": 48
         },
         {
-          "time": "19:00",
-          "kind": "steam_deals"
-        },
-        {
-          "time": "20:00",
-          "kind": "xbox_deals_tr"
-        },
-        {
           "time": "21:00",
           "kind": "news"
         }
@@ -92,7 +80,20 @@
         "oneesportsid",
         "duniagames.co.id"
       ],
-      "ai_hook": true
+      "ai_hook": true,
+      "_promo_dijeda": {
+        "catatan": "Dijeda 2026-11-29: Meta membatasi akun (tidak bisa berbagi link, 'prohibited commercial practices') 28 Nov - 28 Des 2026. Aktifkan lagi steam_deals & xbox_deals_id setelah 2026-12-29 dengan memindahkan entri di bawah ke 'schedule' lalu `python -m scraper.social n8n-sync --account game`. xbox_deals_tr (harga region Turki) dihentikan permanen.",
+        "schedule": [
+          {
+            "time": "12:30",
+            "kind": "xbox_deals_id"
+          },
+          {
+            "time": "19:00",
+            "kind": "steam_deals"
+          }
+        ]
+      }
     },
     {
       "key": "politik",

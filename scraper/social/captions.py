@@ -127,8 +127,23 @@ def hashtags(category, assets=(), extra=(), limit=IG_MAX_TAGS, base=None):
     return " ".join(out)
 
 
+# Instagram: tanpa link sama sekali (link di caption IG tidak bisa diklik, dan akun game sempat dibatasi Meta
+# "tidak bisa berbagi link" pada 28 Nov 2026). Nama situs/penerbit tetap boleh disebut tanpa alamatnya.
+LINK_RE = re.compile(r"(?i)\b(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|id|gg|co|io|tv|me|info|xyz)"
+                     r"(?:\.id)?\b(?:/\S*)?")
+
+
+def strip_links(text):
+    text = LINK_RE.sub("", text)
+    text = re.sub(r"[ \t]*·[ \t]*$", "", text, flags=re.M)  # "… ada di bio · " tanpa domain
+    text = re.sub(r"(?<=\S)[ \t]{2,}(?=\S)", " ", text)
+    return re.sub(r"[ \t]+$", "", text, flags=re.M)
+
+
 def _finish(text, platform):
     text = clean_text(text)
+    if platform == "instagram":
+        text = strip_links(text)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     if platform == "instagram" and len(text) > IG_MAX:
         text = text[:IG_MAX - 1].rsplit("\n", 1)[0]
@@ -269,7 +284,7 @@ def news_texts(item, platform, acct, music=None, reel=True):
         src += f"\n{music}"
     tail.append(src)
     tail.append(f"🔗 Baca selengkapnya: {a.url}" if platform == "facebook" else
-                f"🔗 Link artikel lengkap ada di bio · {domain}" if use_bio else f"🔗 Baca selengkapnya di {domain}")
+                "🔗 Link artikel lengkap ada di bio" if use_bio else f"📰 Selengkapnya di situs {publisher}")
     if a.category in ("saham", "crypto"):
         tail.append(DISCLAIMER)
     topic_tags = GAME_TOPICS[item.topic]["hashtags"] if item.topic in GAME_TOPICS else ()
@@ -302,9 +317,9 @@ def news_texts(item, platform, acct, music=None, reel=True):
             break
         text = prefix + _join(chunk)
         if rest and i == MAX_COMMENTS - 1:
-            text += f"\n\n… Baca artikel lengkapnya di {domain}"
+            text += f"\n\n… Baca artikel lengkapnya di situs {publisher}"
         comments.append(text)
-    comments = [clean_text(c) for c in comments]
+    comments = [strip_links(clean_text(c)) for c in comments]
     parts = [head, _join(body)] + ([CONTINUE_NOTE] if comments else []) + tail
     return _finish("\n\n".join(parts), platform), comments
 
@@ -404,8 +419,8 @@ def sale_caption(deals, platform, acct, music=None, reel=False, now=None):
     if ev.day_number(now) == 1:
         when = "baru mulai!"
     end = ev.end.astimezone(settings.TZ)
-    lines = [f"🚨 {ev.name.title()} {store} — {when}",
-             f"{len(deals.items)} game diskon gede-gedean di {store}"
+    lines = [f"🎮 {ev.name.title()} {store} — {when}",
+             f"{len(deals.items)} game sedang diskon di toko resmi {store}"
              + (" (harga region Turki, kurs Rupiah perkiraan):" if deals.currency == "TRY" else ":")]
     lines.append("\n".join(f"🎮 {i['title']} — -{i['disc']}% jadi {sale_price(deals, i['final'])}" for i in deals.items))
     lines.append(f"⏰ Berakhir {tanggal(end.date())} pukul {end:%H:%M} WIB.")
@@ -417,7 +432,8 @@ def sale_caption(deals, platform, acct, music=None, reel=False, now=None):
     else:
         lines.append(f"🔗 Lihat semua: {SALE_LINKS.get((deals.store, deals.region))}")
     lines.append("Harga dapat berubah sewaktu-waktu — cek langsung di toko sebelum membeli.")
-    lines.append("Mana yang langsung kamu checkout? Tulis di komentar! 👇")
+    lines.append("Info harga dari toko resmi; kami tidak menjual game atau voucher apa pun.")
+    lines.append("Game mana yang masuk wishlist kamu? Tulis di komentar! 👇")
     if music and platform == "instagram":
         lines.append(music)
     extra = (("steam", "steamsale", "diskongame", "pcgaming") if deals.store == "steam" else

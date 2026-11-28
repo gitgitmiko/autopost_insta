@@ -45,10 +45,13 @@ Aturan:
 - Konkret: nama atau angka terpenting di awal. Boleh diakhiri pertanyaan singkat yang memancing komentar.
 - HANYA fakta, angka, dan nama yang tertulis di sumber. Jangan menambah, membesar-besarkan, atau mengubah makna.
 - Tanpa emoji, tanpa tanda kutip, tanpa hashtag.
+- Berita kode redeem/hadiah/voucher: tulis informatif saja (contoh: "Daftar kode Solo Leveling ARISE November 2026"),
+  JANGAN mengajak klaim, tukar, ambil, atau buru-buru; jangan janjikan hadiah gratis.
 Contoh gaya: "Yield SBN tembus 7,5%, tekanan atau peluang?" / "NPC GTA VI mendadak viral gara-gara pipa"
 Jawab HANYA hook-nya, satu baris."""
 
-BANNED = re.compile(r"(?i)\b(pasti|dijamin|wajib|heboh|gempar|viral abis|cuan|klik|link di bio)\b")
+BANNED = re.compile(r"(?i)\b(pasti|dijamin|wajib|heboh|gempar|viral abis|cuan|klik|link di bio|klaim|buruan|"
+                    r"ambil sekarang|tukarkan)\b")  # ajakan klaim = pola umpan penipuan (pembatasan Meta 28 Nov 2026)
 BANNED_MARKET = re.compile(r"(?i)\b(beli|borong|serok|koleksi|layak|untung besar|jangan sampai ketinggalan|"
                            r"to the moon|fomo|saatnya)\b")
 # kata pembuka kalimat yang boleh berhuruf kapital meski tidak ada di sumber (selain ini: harus ada di sumber)
