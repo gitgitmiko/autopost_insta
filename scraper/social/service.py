@@ -296,7 +296,7 @@ def _duo_reel(db, acct, out_path):
 
 
 def _duo_ready(db, acct):
-    """Video Kai & Kak Ara yang sudah diproduksi tapi belum berhasil tayang, yang tertua dulu.
+    """Video Kai & Kak Ara yang sudah diproduksi tapi belum berhasil tayang, yang terbaru dulu.
 
     Aturannya sama dengan _duo_reel saat memilih video untuk diposting; dipakai dashboard untuk
     menampilkan pratinjau video yang sudah siap sebelum slotnya tiba."""
@@ -313,9 +313,10 @@ def _duo_ready(db, acct):
             continue
         if it.get("run") in posted or not os.path.exists(it.get("video") or ""):
             continue
-        items.append({"run": it["run"], "title": it.get("title"), "created": it.get("created"),
-                      "seconds": it.get("seconds")})
-    return items
+        items.append(({"run": it["run"], "title": it.get("title"), "created": it.get("created"),
+                       "seconds": it.get("seconds")}, name))
+    # urutan sama dengan max() di _duo_reel: created lalu nama file, terbaru dulu
+    return [it for it, _ in sorted(items, key=lambda p: (p[0]["created"] or "", p[1]), reverse=True)]
 
 
 REEL_DESC_BODY = 1200  # isi caption Facebook Reel (sisanya: sumber, link, hashtag)
